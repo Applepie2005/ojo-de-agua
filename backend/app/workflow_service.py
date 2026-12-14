@@ -81,7 +81,7 @@ def set_run_step(
 
 def finish_run(db: Session, run: WorkflowRun, status: str, error_message: str | None = None) -> WorkflowRun:
     run.status = status
-    run.error_message = error_message
+    run.error_message = error_message if status == "failed" else None
     run.finished_at = utc_now()
     db.commit()
     db.refresh(run)
