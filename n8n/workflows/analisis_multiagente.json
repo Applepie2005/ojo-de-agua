@@ -1,0 +1,345 @@
+{
+  "name": "AgroInteligente - analisis multiagente",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analisis",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-analisis",
+      "name": "WebhookAnalisis",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "b8f4e2c1-9a3d-4f5e-8c7b-2d1a0e9f8c7b"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"obtener_contexto\",\"status\":\"running\",\"message\":\"Consultando parcela, clima y balance en la API.\"}"
+      },
+      "id": "log-contexto",
+      "name": "Log contexto running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.API_BASE_URL}}/interno/parcelas/{{ $('WebhookAnalisis').first().json.body.parcel_id }}/contexto",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" }]
+        }
+      },
+      "id": "obtener-contexto",
+      "name": "Obtener contexto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"agente_climatico\",\"status\":\"running\",\"message\":\"Ejecutando Agente Climatico con OpenAI.\"}"
+      },
+      "id": "log-climatico",
+      "name": "Log climatico running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4o-mini', temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'Eres el Agente Climatico de AgroInteligente. Resume solo clima observado y pronostico. No recomiendes riego. Responde JSON con climate_summary.' }, { role: 'user', content: 'Contexto de parcela y clima: ' + JSON.stringify($json) }] }) }}"
+      },
+      "id": "agente-climatico",
+      "name": "Agente Climatico",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"agente_riesgo\",\"status\":\"running\",\"message\":\"Ejecutando Agente de Riesgo con OpenAI.\"}"
+      },
+      "id": "log-riesgo",
+      "name": "Log riesgo running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4o-mini', temperature: 0.1, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'Eres el Agente de Riesgo. Usa el nivel latest_balance.risk_level calculado por la API. No lo cambies. No recomiendes riego. Responde JSON con risk_level y risk_summary.' }, { role: 'user', content: 'Contexto original: ' + JSON.stringify($('Obtener contexto').first().json) + ' Resumen climatico: ' + $('Agente Climatico').first().json.choices[0].message.content }] }) }}"
+      },
+      "id": "agente-riesgo",
+      "name": "Agente de Riesgo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1620, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"agente_riego\",\"status\":\"running\",\"message\":\"Ejecutando Agente de Riego con OpenAI.\"}"
+      },
+      "id": "log-riego",
+      "name": "Log riego running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1860, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OPENAI_MODEL || 'gpt-4o-mini', temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: 'Eres el Agente de Riego. Redacta apoyo a la decision, no instrucciones infalibles. No des litros ni horas exactas. Respeta risk_level. Responde JSON con recommendation_text y alert_message.' }, { role: 'user', content: 'Contexto: ' + JSON.stringify($('Obtener contexto').first().json) + ' Riesgo: ' + $('Agente de Riesgo').first().json.choices[0].message.content }] }) }}"
+      },
+      "id": "agente-riego",
+      "name": "Agente de Riego",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2100, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"guardar_recomendacion\",\"status\":\"running\",\"message\":\"Guardando recomendacion en la API.\"}"
+      },
+      "id": "log-guardar",
+      "name": "Log guardar running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2340, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/recomendaciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const asText = (v) => (typeof v === 'string' ? v : JSON.stringify(v)); const ctx = $('Obtener contexto').first().json; const climate = JSON.parse($('Agente Climatico').first().json.choices[0].message.content); const risk = JSON.parse($('Agente de Riesgo').first().json.choices[0].message.content); const irrig = JSON.parse($('Agente de Riego').first().json.choices[0].message.content); return JSON.stringify({ parcel_id: ctx.parcel.id, climate_summary: asText(climate.climate_summary), risk_summary: asText(risk.risk_summary), recommendation_text: asText(irrig.recommendation_text), risk_level: ctx.latest_balance.risk_level, source: 'n8n-openai' }); })() }}"
+      },
+      "id": "guardar-recomendacion",
+      "name": "Guardar recomendacion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2580, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "riesgo-no-bajo",
+              "leftValue": "={{$node['Obtener contexto'].json.latest_balance.risk_level}}",
+              "rightValue": "bajo",
+              "operator": { "type": "string", "operation": "notEquals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "requiere-alerta",
+      "name": "Riesgo requiere alerta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [2820, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"crear_alerta\",\"status\":\"running\",\"message\":\"Creando alerta preventiva en la API.\"}"
+      },
+      "id": "log-alerta-running",
+      "name": "Log alerta running",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3060, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/alertas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const ctx = $('Obtener contexto').first().json; const irrig = JSON.parse($('Agente de Riego').first().json.choices[0].message.content); const msg = irrig.alert_message || 'Alerta preventiva por riesgo hidrico.'; return JSON.stringify({ parcel_id: ctx.parcel.id, risk_level: ctx.latest_balance.risk_level, message: typeof msg === 'string' ? msg : JSON.stringify(msg) }); })() }}"
+      },
+      "id": "crear-alerta",
+      "name": "Crear alerta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3300, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/pasos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"step_key\":\"crear_alerta\",\"status\":\"skipped\",\"message\":\"Riesgo bajo: no se crea alerta preventiva.\"}"
+      },
+      "id": "log-alerta-skip",
+      "name": "Log alerta skipped",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3060, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/workflow-runs/{{ $('WebhookAnalisis').first().json.body.run_id }}/completar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Service-Key", "value": "={{$env.SERVICE_KEY}}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"status\":\"completed\",\"message\":\"Workflow multiagente finalizado en n8n.\"}"
+      },
+      "id": "completar-workflow",
+      "name": "Completar workflow",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3540, 300]
+    }
+  ],
+  "connections": {
+    "WebhookAnalisis": { "main": [[{ "node": "Log contexto running", "type": "main", "index": 0 }]] },
+    "Log contexto running": { "main": [[{ "node": "Obtener contexto", "type": "main", "index": 0 }]] },
+    "Obtener contexto": { "main": [[{ "node": "Log climatico running", "type": "main", "index": 0 }]] },
+    "Log climatico running": { "main": [[{ "node": "Agente Climatico", "type": "main", "index": 0 }]] },
+    "Agente Climatico": { "main": [[{ "node": "Log riesgo running", "type": "main", "index": 0 }]] },
+    "Log riesgo running": { "main": [[{ "node": "Agente de Riesgo", "type": "main", "index": 0 }]] },
+    "Agente de Riesgo": { "main": [[{ "node": "Log riego running", "type": "main", "index": 0 }]] },
+    "Log riego running": { "main": [[{ "node": "Agente de Riego", "type": "main", "index": 0 }]] },
+    "Agente de Riego": { "main": [[{ "node": "Log guardar running", "type": "main", "index": 0 }]] },
+    "Log guardar running": { "main": [[{ "node": "Guardar recomendacion", "type": "main", "index": 0 }]] },
+    "Guardar recomendacion": { "main": [[{ "node": "Riesgo requiere alerta?", "type": "main", "index": 0 }]] },
+    "Riesgo requiere alerta?": {
+      "main": [
+        [{ "node": "Log alerta running", "type": "main", "index": 0 }],
+        [{ "node": "Log alerta skipped", "type": "main", "index": 0 }]
+      ]
+    },
+    "Log alerta running": { "main": [[{ "node": "Crear alerta", "type": "main", "index": 0 }]] },
+    "Crear alerta": { "main": [[{ "node": "Completar workflow", "type": "main", "index": 0 }]] },
+    "Log alerta skipped": { "main": [[{ "node": "Completar workflow", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

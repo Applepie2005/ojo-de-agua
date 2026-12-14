@@ -1,0 +1,15 @@
+.env
+*.pyc
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+n8n/.n8n/
+postgres-data/

@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agrointeligente}
+      POSTGRES_USER: ${POSTGRES_USER:-agro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agro_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agro} -d ${POSTGRES_DB:-agrointeligente}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://agro:agro_dev_password@postgres:5432/agrointeligente}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+      SERVICE_KEY: ${SERVICE_KEY:-change-this-service-key}
+      N8N_ANALYSIS_WEBHOOK_URL: ${N8N_ANALYSIS_WEBHOOK_URL:-http://n8n:5678/webhook/analisis}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Panama}
+      TZ: America/Panama
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+  mcp-server:
+    build:
+      context: ./mcp-server
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://api:8000}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY:-change-this-service-key}
+    ports:
+      - "8010:8010"
+    depends_on:
+      - api
+
+  n8n:
+    build:
+      context: ./n8n
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      GENERIC_TIMEZONE: America/Panama
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      API_BASE_URL: ${API_BASE_URL:-http://api:8000}
+      SERVICE_KEY: ${SERVICE_KEY:-change-this-service-key}
+      WEBHOOK_URL: http://n8n:5678/
+      N8N_EDITOR_BASE_URL: http://localhost:5678/
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  n8n-data:

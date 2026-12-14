@@ -1,0 +1,111 @@
+{
+  "name": "AgroInteligente - clima diario",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-clima-diario",
+      "name": "06:00 America/Panama",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 260]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.API_BASE_URL}}/interno/parcelas",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Service-Key",
+              "value": "={{$env.SERVICE_KEY}}"
+            }
+          ]
+        }
+      },
+      "id": "listar-parcelas",
+      "name": "Listar parcelas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "",
+        "options": {}
+      },
+      "id": "dividir-parcelas",
+      "name": "Una parcela por item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [720, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.API_BASE_URL}}/interno/parcelas/{{$json.id}}/clima/actualizar",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Service-Key",
+              "value": "={{$env.SERVICE_KEY}}"
+            }
+          ]
+        }
+      },
+      "id": "actualizar-clima",
+      "name": "Actualizar clima y balance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 260]
+    }
+  ],
+  "connections": {
+    "06:00 America/Panama": {
+      "main": [
+        [
+          {
+            "node": "Listar parcelas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar parcelas": {
+      "main": [
+        [
+          {
+            "node": "Una parcela por item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una parcela por item": {
+      "main": [
+        [
+          {
+            "node": "Actualizar clima y balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,1 @@
+"""AgroInteligente backend package."""
