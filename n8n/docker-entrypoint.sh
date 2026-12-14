@@ -4,11 +4,12 @@ set -e
 # Import bundled workflows once. They include webhookId + active:true — never activate via CLI
 # before start (breaks production webhook registration). To refresh workflow JSON after an upgrade,
 # remove the n8n volume: docker volume rm agrointeligente_n8n-data
-# Volumes created before the rename still hold the workflows as "AgroInteligente - ...", so both names count.
+# Volumes created before the rename still hold the workflows as "AgroInteligente - ...". Both names are activated.
 WORKFLOW_PATTERN="Ojo de Agua|AgroInteligente"
 MARKER="/home/node/.n8n/.agro-workflow-bundle-v3"
-WORKFLOW_COUNT=$(n8n list:workflow 2>/dev/null | grep -cE "$WORKFLOW_PATTERN" || true)
-if [ "$WORKFLOW_COUNT" -lt 2 ] || [ ! -f "$MARKER" ]; then
+# Import once. Renaming a workflow must not import again: import deactivates
+# workflows and would duplicate the ones already stored in the volume.
+if [ ! -f "$MARKER" ]; then
   n8n import:workflow --separate --input=/workflows || true
   touch "$MARKER"
 fi

@@ -192,6 +192,8 @@ GitHub Actions corre ese mismo `pytest` en cada push y en cada pull request (`.g
 
 ## Documentación de la entrega
 
+El índice con la ruta de cada entregable está en [ENTREGABLES.md](ENTREGABLES.md).
+
 | Se pide | Dónde está |
 | --- | --- |
 | Repositorio Git con ramas | `main` y `entrega/documentacion-ojo-de-agua` |
