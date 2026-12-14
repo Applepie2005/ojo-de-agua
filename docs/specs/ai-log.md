@@ -12,7 +12,7 @@ Cuenta de GitHub usada para publicar: `Applepie2005`. El autor de Git de estos c
 - Se inició el repositorio solo dentro del proyecto. `.env` sigue fuera de Git.
 - Commit de línea base con el prototipo que ya estaba escrito: API, dashboard, MCP, flujos n8n, pruebas y docs de contratos y pruebas.
 - Nombre de producto: **Ojo de Agua**. Se cambió el texto visible del panel, los títulos de la API y del MCP, el identificador del servidor MCP, el paquete del frontend, la clave del token en el navegador, el prompt del agente climático y el nombre de los flujos. La base PostgreSQL y el volumen de n8n siguen con el nombre anterior. El arranque de n8n acepta los dos nombres de flujo.
-- Se escribieron las specs de esta carpeta, el modelo de datos, el diagrama de arquitectura, el historial de cambios y la definición de `pytest` en `docs/ci/pruebas.yml`. GitHub rechazó subir `.github/workflows/pruebas.yml` porque el token de `Applepie2005` no tiene el scope `workflow`.
+- Se escribieron las specs de esta carpeta, el modelo de datos, el diagrama de arquitectura, el historial de cambios y `.github/workflows/pruebas.yml`. La cuenta `Applepie2005` autorizó el scope `workflow` para poder subir ese archivo.
 - Se abrió la rama `entrega/documentacion-ojo-de-agua` y un pull request hacia `main`, para que el cambio del agente quede en un PR y no solo en un commit directo.
 
 ### No hecho en esta sesión

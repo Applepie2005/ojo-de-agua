@@ -8,7 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Specs de entrega: outcome, architecture, business-rules, api, acceptance criteria y ai-log.
 - Modelo de datos y diagrama de arquitectura final.
-- Definición de GitHub Actions en `docs/ci/pruebas.yml`. Falta copiarla a `.github/workflows/` cuando el token tenga el permiso `workflow`.
+- Workflow de GitHub Actions en `.github/workflows/pruebas.yml`, que corre `pytest` en cada push y en cada pull request.
 - Convención de commits `[agente]` y `[humano]`.
 
 ### Cambiado

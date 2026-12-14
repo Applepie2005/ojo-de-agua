@@ -24,7 +24,7 @@ La guía para levantar el stack, las cuentas demo y la demo de defensa está en 
 | Issues y pull request | GitHub, cuenta `Applepie2005` |
 | Commits identificables | Prefijo `[agente]` o `[humano]`. Ver abajo. |
 | Pruebas unitarias | `backend/tests/` |
-| Pruebas automatizadas | [docs/ci/pruebas.yml](docs/ci/pruebas.yml) y [docs/PRUEBAS.md](docs/PRUEBAS.md) |
+| Pruebas automatizadas | [`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml) y [docs/PRUEBAS.md](docs/PRUEBAS.md) |
 | Historial de cambios | [CHANGELOG.md](CHANGELOG.md) |
 | Modelo de datos | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
 | Diagrama de arquitectura | [docs/arquitectura.md](docs/arquitectura.md) |
@@ -52,7 +52,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-No hace falta PostgreSQL: las pruebas de API usan SQLite. La definición para GitHub Actions está en [docs/ci/pruebas.yml](docs/ci/pruebas.yml). GitHub rechazó crearla en `.github/workflows/` porque el token de `Applepie2005` aún no tiene el permiso `workflow`. Con ese permiso, el mismo archivo corre `pytest` en cada push y en cada pull request.
+No hace falta PostgreSQL: las pruebas de API usan SQLite. GitHub Actions corre ese mismo `pytest` en cada push y en cada pull request, con [`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml).
 
 Las pruebas de extremo a extremo del dashboard están descritas en [docs/PRUEBAS.md](docs/PRUEBAS.md) (`npm run test:e2e` dentro de `frontend/`).
 
