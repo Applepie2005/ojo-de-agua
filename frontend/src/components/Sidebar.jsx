@@ -4,7 +4,6 @@ import {
   Droplets,
   History,
   House,
-  Lightbulb,
   LogOut,
   MapPinned,
   Plus,
@@ -20,7 +19,6 @@ export const NAV_ITEMS = [
   { key: "parcelas", label: "Mis parcelas", icon: MapPinned },
   { key: "clima", label: "Clima", icon: CloudSun },
   { key: "balance", label: "Balance hídrico", icon: Droplets },
-  { key: "recomendaciones", label: "Recomendaciones", icon: Lightbulb },
   { key: "historial", label: "Historial", icon: History },
 ];
 
@@ -139,7 +137,6 @@ export default function Sidebar({
   onNewParcel,
   user,
   onLogout,
-  pendingAlerts,
   open,
   onClose,
 }) {
@@ -174,11 +171,6 @@ export default function Sidebar({
               >
                 <Icon size={18} />
                 <span>{label}</span>
-                {key === "recomendaciones" && pendingAlerts > 0 && (
-                  <span className="nav-badge" aria-label={`${pendingAlerts} alertas pendientes`}>
-                    {pendingAlerts}
-                  </span>
-                )}
               </button>
             ))}
           </nav>

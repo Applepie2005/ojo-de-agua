@@ -70,7 +70,6 @@ export default function App() {
     [parcels, selectedId],
   );
   const data = useParcelData(token, selectedParcel, notify);
-  const pendingAlerts = data.alerts.filter((alert) => !alert.seen).length;
   const latestRisk = data.balance[data.balance.length - 1]?.risk_level;
 
   async function loadApp() {
@@ -199,7 +198,6 @@ export default function App() {
         }}
         user={user}
         onLogout={logout}
-        pendingAlerts={pendingAlerts}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
       />

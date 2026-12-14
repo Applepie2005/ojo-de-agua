@@ -6,7 +6,6 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
-  ChevronDown,
   Circle,
   CloudRain,
   CloudSun,
@@ -44,7 +43,7 @@ import {
   soilLabel,
   sortWorkflowSteps,
 } from "../lib/agro";
-import { FieldRows, HeaderFoliage, HeroSprout } from "./Illustrations";
+import { HeaderFoliage, HeroSprout } from "./Illustrations";
 import { EmptyState, InfoTip, RiskBadge, Skeleton } from "./ui";
 
 export function ParcelHeader({ parcel, viewLabel, riskLevel, busy, hasBalance, onUpdate, onAnalyze, onEdit }) {
@@ -307,30 +306,7 @@ export function RecommendationHero({ recommendation, latestBalance, records, tod
           </div>
           <h2 id="hero-title">{meta.headline}</h2>
           <p className="hero-text">{explanation}</p>
-          {recommendation ? (
-            <div className="hero-meta">
-              <span>
-                Generada el {formatDay(recommendation.analysis_date)} · agentes {recommendation.source}
-              </span>
-              {(recommendation.climate_summary || recommendation.risk_summary) && (
-                <details className="hero-details">
-                  <summary>
-                    Ver análisis de los agentes <ChevronDown size={14} />
-                  </summary>
-                  {recommendation.climate_summary && (
-                    <p>
-                      <strong>Clima:</strong> {recommendation.climate_summary}
-                    </p>
-                  )}
-                  {recommendation.risk_summary && (
-                    <p>
-                      <strong>Riesgo:</strong> {recommendation.risk_summary}
-                    </p>
-                  )}
-                </details>
-              )}
-            </div>
-          ) : (
+          {!recommendation && (
             <div className="hero-meta">
               <span>Recomendación preliminar basada en el balance hídrico calculado.</span>
               <button type="button" className="btn btn-light btn-sm" onClick={onAnalyze} disabled={Boolean(busy)}>
@@ -394,23 +370,6 @@ export function AlertStrip({ alerts, onSeen }) {
         Marcar como vista
       </button>
     </div>
-  );
-}
-
-export function ConditionsBanner({ level }) {
-  const meta = riskMeta(level);
-  const Icon = meta.tone === "ok" ? Sprout : meta.tone === "neutral" ? CloudSun : AlertTriangle;
-  return (
-    <section className={`conditions tone-${meta.tone}`}>
-      <span className="conditions-icon">
-        <Icon size={22} />
-      </span>
-      <div>
-        <h3>{meta.banner.title}</h3>
-        <p>{meta.banner.text}</p>
-      </div>
-      <FieldRows />
-    </section>
   );
 }
 

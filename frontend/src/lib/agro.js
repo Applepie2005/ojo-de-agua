@@ -50,10 +50,6 @@ const RISK_META = {
     summary:
       "La reserva hídrica estimada es adecuada para las condiciones actuales. Se recomienda continuar monitoreando la humedad del suelo.",
     actions: ["Continúa monitoreando la humedad del suelo.", "Actualiza el pronóstico en los próximos días."],
-    banner: {
-      title: "Condiciones favorables",
-      text: "El cultivo cuenta con agua suficiente según el balance hídrico estimado.",
-    },
   },
   medio: {
     tone: "warn",
@@ -67,10 +63,6 @@ const RISK_META = {
       "Prepara un riego moderado si no llueve en los próximos días.",
       "Vuelve a analizar la parcela después de la próxima lluvia.",
     ],
-    banner: {
-      title: "Atención recomendada",
-      text: "La reserva de agua está bajando; conviene revisar el cultivo pronto.",
-    },
   },
   alto: {
     tone: "danger",
@@ -84,10 +76,6 @@ const RISK_META = {
       "Prioriza las zonas más secas o de suelo arenoso.",
       "Confirma la humedad a la profundidad de las raíces antes de regar.",
     ],
-    banner: {
-      title: "Situación crítica",
-      text: "El cultivo podría estar bajo estrés hídrico. Actúa lo antes posible.",
-    },
   },
 };
 
@@ -98,10 +86,6 @@ const NO_RISK = {
   headline: "Aún no hay datos suficientes",
   summary: "Actualiza el pronóstico para calcular el balance hídrico estimado de esta parcela.",
   actions: ["Actualiza el pronóstico del clima.", "Luego analiza la parcela para obtener una recomendación."],
-  banner: {
-    title: "Esperando datos del clima",
-    text: "Actualiza el pronóstico para conocer el estado hídrico del cultivo.",
-  },
 };
 
 export function riskMeta(level) {

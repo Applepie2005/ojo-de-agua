@@ -84,31 +84,3 @@ export function HeroSprout() {
     </svg>
   );
 }
-
-export function FieldRows() {
-  const rows = Array.from({ length: 14 }, (_, index) => index);
-  return (
-    <svg className="field-rows" viewBox="0 0 420 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <rect width="420" height="120" fill="#E5EDD3" />
-      <path d="M0 46C70 40 140 38 210 40S350 44 420 40V0H0Z" fill="#F1F4E4" />
-      <g fill="#A5BE7E">
-        {Array.from({ length: 18 }, (_, index) => (
-          <ellipse key={index} cx={index * 26 + 6} cy={42 - (index % 3) * 2} rx={14} ry={8 + (index % 2) * 3} />
-        ))}
-      </g>
-      <path d="M0 50H420V120H0Z" fill="#B9CC93" />
-      <g stroke="#789B4B" strokeWidth="5" strokeLinecap="round" opacity="0.85">
-        {rows.map((index) => {
-          const spread = (index - 6.5) * 34;
-          return <line key={index} x1={210 + spread * 0.18} y1={54} x2={210 + spread * 2.4} y2={124} />;
-        })}
-      </g>
-      <g stroke="#5F7E39" strokeWidth="2" strokeLinecap="round" opacity="0.5">
-        {rows.map((index) => {
-          const spread = (index - 6.5) * 34 + 17;
-          return <line key={index} x1={210 + spread * 0.18} y1={54} x2={210 + spread * 2.4} y2={124} />;
-        })}
-      </g>
-    </svg>
-  );
-}

@@ -1345,37 +1345,6 @@ button {
   margin-top: 4px;
 }
 
-.hero-details {
-  width: 100%;
-}
-
-.hero-details summary {
-  align-items: center;
-  color: #c9dba6;
-  cursor: pointer;
-  display: inline-flex;
-  font-weight: 600;
-  gap: 4px;
-  list-style: none;
-}
-
-.hero-details summary::-webkit-details-marker {
-  display: none;
-}
-
-.hero-details[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.hero-details p {
-  background: rgba(255, 253, 246, 0.06);
-  border-radius: var(--radius-sm);
-  color: rgba(245, 238, 223, 0.86);
-  line-height: 1.55;
-  margin-top: 8px;
-  padding: 10px 12px;
-}
-
 .hero-side {
   border-left: 1px solid rgba(255, 253, 246, 0.12);
   display: flex;
@@ -1523,7 +1492,7 @@ button {
   color: #f0a893;
 }
 
-/* ---------- Alerts & banners ---------- */
+/* ---------- Alerts ---------- */
 
 .alert-strip {
   align-items: center;
@@ -1563,79 +1532,6 @@ button {
   background: var(--olive-100);
   border-color: #cfdcb3;
   color: var(--olive-700);
-}
-
-.conditions {
-  align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  display: flex;
-  gap: 16px;
-  min-height: 96px;
-  overflow: hidden;
-  padding: 18px 22px;
-  position: relative;
-}
-
-.conditions > div {
-  max-width: 52%;
-  position: relative;
-  z-index: 1;
-}
-
-.conditions h3 {
-  font-size: 1.2rem;
-}
-
-.conditions p {
-  color: var(--muted-strong);
-  font-size: 0.88rem;
-}
-
-.conditions-icon {
-  background: var(--olive-100);
-  border-radius: 50%;
-  color: var(--olive-600);
-  display: grid;
-  flex: none;
-  height: 48px;
-  place-items: center;
-  position: relative;
-  width: 48px;
-  z-index: 1;
-}
-
-.conditions.tone-warn .conditions-icon {
-  background: var(--warn-100);
-  color: var(--warn-700);
-}
-
-.conditions.tone-danger .conditions-icon {
-  background: var(--danger-100);
-  color: var(--danger-700);
-}
-
-.conditions.tone-neutral .conditions-icon {
-  background: #eee9dd;
-  color: var(--muted-strong);
-}
-
-.field-rows {
-  bottom: 0;
-  height: 100%;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 55%;
-}
-
-.conditions.tone-warn .field-rows,
-.conditions.tone-danger .field-rows {
-  filter: sepia(0.55) saturate(0.8);
 }
 
 /* ---------- Tables ---------- */
@@ -3409,15 +3305,6 @@ button {
 
   .card {
     padding: 16px;
-  }
-
-  .conditions > div {
-    max-width: none;
-  }
-
-  .field-rows {
-    opacity: 0.35;
-    width: 100%;
   }
 
   .choice-grid-soil {

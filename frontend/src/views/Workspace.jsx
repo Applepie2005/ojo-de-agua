@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { DailyBalanceChart, RainEtChart, ReserveChart } from "../components/Charts";
 import {
   AlertStrip,
-  ConditionsBanner,
   MetricCards,
   ParcelHeader,
   RecommendationHero,
@@ -107,7 +106,6 @@ function Overview({ ctx }) {
           )}
         </ChartCard>
       </div>
-      <ConditionsBanner level={latest?.risk_level} />
     </>
   );
 }
