@@ -1,6 +1,8 @@
-# AgroInteligente MVP
+# Ojo de Agua — guía de arranque
 
-AgroInteligente es un prototipo para pequenos agricultores. Permite registrar parcelas, consultar clima real de Open-Meteo, calcular un balance hidrico estimado y solicitar una recomendacion de apoyo generada por tres agentes coordinados en n8n.
+Ojo de Agua es un prototipo para pequeños agricultores. Permite registrar parcelas, consultar clima real de Open-Meteo, calcular un balance hídrico estimado y solicitar una recomendación de apoyo generada por tres agentes coordinados en n8n.
+
+El nombre viene del interior: el ojo de agua es el manantial de la finca. Solo se conservan con el nombre anterior la base de PostgreSQL (`agrointeligente`) y los volúmenes de Docker (`agrointeligente_*`): cambiarlos crearía una base y volúmenes vacíos y se perderían los datos del entorno que ya corre.
 
 ## Componentes
 

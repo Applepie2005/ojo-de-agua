@@ -1,6 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { request } from "../api";
+import { request, saveToken } from "../api";
 import { LogoMark } from "./Illustrations";
 
 export default function AuthPanel({ onToken }) {
@@ -19,7 +19,7 @@ export default function AuthPanel({ onToken }) {
         await request("/auth/registro", { method: "POST", body: JSON.stringify({ email, password }) });
       }
       const token = await request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
-      localStorage.setItem("agro-token", token.access_token);
+      saveToken(token.access_token);
       onToken(token.access_token);
     } catch (err) {
       setError(err.message);
@@ -36,7 +36,7 @@ export default function AuthPanel({ onToken }) {
             <span className="auth-logo-icon">
               <LogoMark size={28} />
             </span>
-            <strong>AgroInteligente</strong>
+            <strong>Ojo de Agua</strong>
           </div>
           <h1>{mode === "login" ? "Inicia sesión" : "Crea tu cuenta"}</h1>
           <p className="auth-sub">

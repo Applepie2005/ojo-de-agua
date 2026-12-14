@@ -122,7 +122,7 @@ async def run_internal_orchestration(db: Session, run: WorkflowRun, parcel: Parc
 
     set_run_step(db, run, "agente_climatico", "running", "Agente Climatico (respaldo API + OpenAI).")
     climate = await _openai_json(
-        "Eres el Agente Climatico de AgroInteligente. Resume solo clima observado y pronostico. "
+        "Eres el Agente Climatico de Ojo de Agua. Resume solo clima observado y pronostico. "
         "No recomiendes riego. Responde JSON con climate_summary.",
         f"Contexto: {json.dumps(context_json, ensure_ascii=False)}",
     )

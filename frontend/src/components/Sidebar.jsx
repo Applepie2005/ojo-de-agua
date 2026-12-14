@@ -153,7 +153,7 @@ export default function Sidebar({
               <LogoMark size={28} />
             </span>
             <span className="brand-text">
-              <strong>AgroInteligente</strong>
+              <strong>Ojo de Agua</strong>
               <small>Panel de agricultura</small>
             </span>
             <button type="button" className="icon-btn icon-btn-dark sidebar-close" onClick={onClose} aria-label="Cerrar menú">

@@ -1,1 +1,1 @@
-"""AgroInteligente backend package."""
+"""Ojo de Agua backend package."""

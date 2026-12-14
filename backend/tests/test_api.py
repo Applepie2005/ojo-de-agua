@@ -1,6 +1,6 @@
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:///./test_agrointeligente.db"
+os.environ["DATABASE_URL"] = "sqlite:///./test_ojo_de_agua.db"
 os.environ["JWT_SECRET"] = "test-secret"
 os.environ["SERVICE_KEY"] = "test-service-key"
 os.environ["N8N_ANALYSIS_WEBHOOK_URL"] = "http://n8n.invalid/webhook"

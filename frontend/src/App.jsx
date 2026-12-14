@@ -1,6 +1,6 @@
 import { Menu, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { request } from "./api";
+import { clearToken, readToken, request } from "./api";
 import AuthPanel from "./components/AuthPanel";
 import { HeaderFoliage, LogoMark } from "./components/Illustrations";
 import ParcelForm from "./components/ParcelForm";
@@ -52,7 +52,7 @@ function Onboarding({ catalog, token, onSaved }) {
 }
 
 export default function App() {
-  const [token, setToken] = useState(localStorage.getItem("agro-token"));
+  const [token, setToken] = useState(readToken);
   const [user, setUser] = useState(null);
   const [catalog, setCatalog] = useState(null);
   const [parcels, setParcels] = useState([]);
@@ -93,7 +93,7 @@ export default function App() {
       .catch((err) => {
         notify("error", err.message);
         if (err.message.includes("Credenciales")) {
-          localStorage.removeItem("agro-token");
+          clearToken();
           setToken(null);
         }
       })
@@ -101,7 +101,7 @@ export default function App() {
   }, [token]);
 
   function logout() {
-    localStorage.removeItem("agro-token");
+    clearToken();
     setToken(null);
     setUser(null);
     setParcels([]);
@@ -210,7 +210,7 @@ export default function App() {
           </button>
           <span className="topbar-brand">
             <LogoMark size={22} />
-            AgroInteligente
+            Ojo de Agua
           </span>
           {selectedParcel && latestRisk ? <RiskBadge level={latestRisk} size="sm" prefix={false} /> : <span />}
         </header>

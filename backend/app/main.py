@@ -40,7 +40,7 @@ from app.workflow_tracking import WORKFLOW_STEP_LABELS
 
 settings = get_settings()
 
-app = FastAPI(title="AgroInteligente API", version="0.1.0")
+app = FastAPI(title="Ojo de Agua API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

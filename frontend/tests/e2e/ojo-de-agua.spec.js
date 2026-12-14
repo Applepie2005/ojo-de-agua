@@ -172,7 +172,7 @@ test("agricultor registra parcela, actualiza clima y obtiene recomendacion", asy
   await page.getByRole("button", { name: "Crear cuenta nueva" }).click();
   await page.getByRole("button", { name: "Crear cuenta y entrar" }).click();
 
-  await expect(page.getByText("AgroInteligente").first()).toBeVisible();
+  await expect(page.getByText("Ojo de Agua").first()).toBeVisible();
   await page.getByLabel("Nombre").fill("Lote maiz Chiriqui");
   await page.getByRole("button", { name: "Guardar parcela" }).click();
 

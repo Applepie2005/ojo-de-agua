@@ -9,7 +9,7 @@ from pydantic import BaseModel
 API_BASE_URL = os.getenv("API_BASE_URL", "http://api:8000")
 SERVICE_KEY = os.getenv("MCP_SERVICE_KEY", "change-this-service-key")
 
-app = FastAPI(title="AgroInteligente MCP Server", version="0.1.0")
+app = FastAPI(title="Ojo de Agua MCP Server", version="0.1.0")
 
 
 class ToolCall(BaseModel):
@@ -130,7 +130,7 @@ async def mcp(request: JsonRpcRequest) -> dict[str, Any]:
         if request.method == "initialize":
             result = {
                 "protocolVersion": "2024-11-05",
-                "serverInfo": {"name": "agrointeligente-mcp", "version": "0.1.0"},
+                "serverInfo": {"name": "ojo-de-agua-mcp", "version": "0.1.0"},
                 "capabilities": {"tools": {}},
             }
         elif request.method == "tools/list":
