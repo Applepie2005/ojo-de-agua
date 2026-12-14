@@ -197,6 +197,14 @@ export const WORKFLOW_STEP_LABELS = {
   crear_alerta: "Crear alerta",
 };
 
+export function formatDuration(start, end) {
+  const seconds = Math.max(0, Math.round((new Date(end) - new Date(start)) / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ${seconds % 60} s`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 export const RUN_STATUS_LABELS = {
   queued: "En cola",
   running: "En curso",
@@ -210,6 +218,7 @@ export const STEP_STATUS_LABELS = {
   ok: "Listo",
   error: "Error",
   skipped: "Omitido",
+  missing: "Sin registro",
 };
 
 export function sortWorkflowSteps(steps = []) {

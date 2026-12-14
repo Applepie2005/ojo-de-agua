@@ -6,9 +6,11 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  Bot,
   Circle,
   CloudRain,
   CloudSun,
+  DatabaseZap,
   Droplets,
   Leaf,
   Loader2,
@@ -17,22 +19,29 @@ import {
   Mountain,
   Pencil,
   RefreshCw,
+  Save,
   ScanSearch,
   ShieldAlert,
   ShieldCheck,
   Sprout,
   Sun,
+  Timer,
+  Webhook,
+  Workflow as WorkflowIcon,
   XCircle,
 } from "lucide-react";
+import { Fragment } from "react";
 import {
   CROP_LABELS,
   RUN_STATUS_LABELS,
   STAGE_LABELS,
   STEP_STATUS_LABELS,
   WORKFLOW_STEP_LABELS,
+  WORKFLOW_STEP_ORDER,
   cleanRecommendation,
   formatDateTime,
   formatDay,
+  formatDuration,
   formatLong,
   formatNumber,
   labelFrom,
@@ -476,74 +485,236 @@ export function RecordsTable({ rows, today, variant = "compact", caption }) {
   );
 }
 
-export function WorkflowPanel({ runs, selectedRun, onSelect, onReload, busy }) {
+const STEP_ICONS = {
+  disparo_n8n: Webhook,
+  obtener_contexto: DatabaseZap,
+  agente_climatico: CloudSun,
+  agente_riesgo: ShieldAlert,
+  agente_riego: Droplets,
+  guardar_recomendacion: Save,
+  crear_alerta: BellRing,
+};
+
+const LEAD_KEYS = ["disparo_n8n", "obtener_contexto"];
+const AGENT_KEYS = ["agente_climatico", "agente_riesgo", "agente_riego"];
+const TAIL_KEYS = ["guardar_recomendacion", "crear_alerta"];
+const FINISHED = new Set(["completed", "failed"]);
+
+function buildFlow(run) {
+  const byKey = new Map((run.steps || []).map((step) => [step.step_key, step]));
+  const finished = FINISHED.has(run.status);
+  const node = (key) => {
+    const step = byKey.get(key);
+    return { key, step, status: step?.status || (finished ? "missing" : "pending") };
+  };
+  const extra = (run.steps || []).filter((step) => !WORKFLOW_STEP_ORDER.includes(step.step_key)).map((step) => node(step.step_key));
+  const lead = LEAD_KEYS.map(node);
+  const agents = AGENT_KEYS.map(node);
+  const tail = [...TAIL_KEYS.map(node), ...extra];
+  return { lead, agents, tail, all: [...lead, ...agents, ...tail] };
+}
+
+function edgeState(from, to) {
+  if (to.status === "running") return "flowing";
+  if (from.status === "error") return "broken";
+  if (from.status === "ok") return "done";
+  return "idle";
+}
+
+function StatusGlyph({ status, size = 12 }) {
+  if (status === "ok") return <Check size={size} strokeWidth={3} />;
+  if (status === "running") return <Loader2 size={size} className="spin" />;
+  if (status === "error") return <XCircle size={size} strokeWidth={2.5} />;
+  if (status === "skipped") return <Minus size={size} strokeWidth={3} />;
+  return <Circle size={size - 4} strokeWidth={3} />;
+}
+
+function stepStatusLabel(status) {
+  return STEP_STATUS_LABELS[status] || status;
+}
+
+function FlowNode({ node, start, index, variant = "stack" }) {
+  const Icon = STEP_ICONS[node.key] || Bot;
   return (
-    <section className="card">
+    <div className={`wf-node wf-node-${variant} is-${node.status}`} style={{ "--i": index }}>
+      <span className="wf-port wf-port-in" aria-hidden="true" />
+      <span className="wf-node-icon">
+        <Icon size={variant === "agent" ? 20 : 18} />
+      </span>
+      <span className="wf-node-text">
+        <strong>{WORKFLOW_STEP_LABELS[node.key] || node.key}</strong>
+        <small>
+          {stepStatusLabel(node.status)}
+          {node.step && start && ` · +${formatDuration(start, node.step.updated_at)}`}
+        </small>
+      </span>
+      <span className="wf-node-badge" aria-hidden="true">
+        <StatusGlyph status={node.status} />
+      </span>
+      <span className="wf-port wf-port-out" aria-hidden="true" />
+    </div>
+  );
+}
+
+function FlowEdge({ from, to, direction = "v" }) {
+  const state = edgeState(from, to);
+  return (
+    <span className={`wf-edge wf-edge-${direction} edge-${state}`} aria-hidden="true">
+      {state === "flowing" && <i />}
+    </span>
+  );
+}
+
+function RunCanvas({ run }) {
+  const flow = buildFlow(run);
+  const done = flow.all.filter((node) => node.status === "ok" || node.status === "skipped").length;
+  const nodeProps = (node, index, variant) => ({
+    node,
+    index,
+    variant,
+    start: run.created_at,
+  });
+  const lastAgent = flow.agents[flow.agents.length - 1];
+
+  return (
+    <div className="wf-board">
+        <header className="wf-run-bar">
+          <div className="wf-run-title">
+            <span>Ejecución</span>
+            <strong>Análisis #{run.id}</strong>
+          </div>
+          <em className={`run-status status-${run.status}`}>{RUN_STATUS_LABELS[run.status] || run.status}</em>
+          <ul className="wf-run-facts">
+            <li>
+              <CalendarClock size={14} />
+              {formatDateTime(run.created_at)}
+            </li>
+            <li>
+              <Timer size={14} />
+              {run.finished_at ? formatDuration(run.created_at, run.finished_at) : "En curso"}
+            </li>
+            <li>
+              <CheckCircle2 size={14} />
+              {done}/{flow.all.length} pasos
+            </li>
+          </ul>
+          <span className="wf-run-progress" aria-hidden="true">
+            <span style={{ width: `${(done / flow.all.length) * 100}%` }} />
+          </span>
+        </header>
+        {run.status === "failed" && run.error_message && (
+          <p className="wf-run-error" role="alert">
+            <XCircle size={16} />
+            {run.error_message}
+          </p>
+        )}
+
+        <div className="wf-canvas" role="group" aria-label={`Flujo del análisis #${run.id}`}>
+          {flow.lead.map((node, index) => (
+            <Fragment key={node.key}>
+              <FlowNode {...nodeProps(node, index)} />
+              <FlowEdge from={node} to={flow.lead[index + 1] || flow.agents[0]} />
+            </Fragment>
+          ))}
+
+          <div className={`wf-group ${flow.agents.some((node) => node.status === "running") ? "is-active" : ""}`}>
+            <span className="wf-group-label">
+              <Bot size={14} />
+              Agentes de IA
+            </span>
+            <div className="wf-group-row">
+              {flow.agents.map((node, index) => (
+                <Fragment key={node.key}>
+                  {index > 0 && <FlowEdge from={flow.agents[index - 1]} to={node} direction="h" />}
+                  <FlowNode {...nodeProps(node, flow.lead.length + index, "agent")} />
+                </Fragment>
+              ))}
+            </div>
+          </div>
+
+          {flow.tail.map((node, index) => (
+            <Fragment key={node.key}>
+              <FlowEdge from={index === 0 ? lastAgent : flow.tail[index - 1]} to={node} />
+              <FlowNode {...nodeProps(node, flow.lead.length + flow.agents.length + index)} />
+            </Fragment>
+          ))}
+        </div>
+    </div>
+  );
+}
+
+function RunChip({ run, active, onSelect }) {
+  const byKey = new Map((run.steps || []).map((step) => [step.step_key, step.status]));
+  return (
+    <button type="button" className={`wf-run ${active ? "active" : ""}`} aria-pressed={active} onClick={() => onSelect(run)}>
+      <span className="wf-run-top">
+        <strong>#{run.id}</strong>
+        <em className={`run-status status-${run.status}`}>{RUN_STATUS_LABELS[run.status] || run.status}</em>
+      </span>
+      <small>{formatDateTime(run.created_at)}</small>
+      <span className="wf-run-steps" aria-hidden="true">
+        {WORKFLOW_STEP_ORDER.map((key) => (
+          <i key={key} className={`is-${byKey.get(key) || "pending"}`} />
+        ))}
+      </span>
+    </button>
+  );
+}
+
+export function WorkflowPanel({ runs, selectedRun, onSelect, onReload, busy }) {
+  const completed = runs.filter((run) => run.status === "completed").length;
+  const failed = runs.filter((run) => run.status === "failed").length;
+
+  return (
+    <section className="card wf-card">
       <div className="card-head">
         <div>
-          <h3>Ejecuciones del workflow multiagente</h3>
+          <h3 className="card-title">
+            <WorkflowIcon size={18} />
+            Workflow multiagente
+          </h3>
           <p className="card-sub">
-            Seguimiento de cada análisis en n8n: contexto de la API, tres agentes de IA, guardado de la recomendación y
-            alerta.
+            Cada análisis recorre n8n: obtiene el contexto de la API, pasa por tres agentes de IA, guarda la recomendación
+            y crea la alerta.
           </p>
         </div>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onReload} disabled={Boolean(busy)}>
-          <RefreshCw size={15} />
-          Actualizar ejecuciones
-        </button>
+        <div className="card-tools">
+          {runs.length > 0 && (
+            <ul className="wf-summary" aria-label="Resumen de ejecuciones">
+              <li>
+                <strong>{runs.length}</strong> {runs.length === 1 ? "ejecución" : "ejecuciones"}
+              </li>
+              <li className="is-ok">
+                <strong>{completed}</strong> {completed === 1 ? "completada" : "completadas"}
+              </li>
+              {failed > 0 && (
+                <li className="is-error">
+                  <strong>{failed}</strong> con error
+                </li>
+              )}
+            </ul>
+          )}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onReload} disabled={Boolean(busy)}>
+            <RefreshCw size={15} />
+            Actualizar
+          </button>
+        </div>
       </div>
       {!runs.length ? (
         <EmptyState icon={ScanSearch} title="Aún no hay análisis registrados">
           Cuando analices la parcela verás aquí el avance de cada agente.
         </EmptyState>
       ) : (
-        <div className="workflow-layout">
-          <ul className="workflow-runs" aria-label="Ejecuciones">
+        <>
+          <ul className="wf-runs" aria-label="Ejecuciones">
             {runs.map((run) => (
               <li key={run.id}>
-                <button
-                  type="button"
-                  className={`workflow-run ${selectedRun?.id === run.id ? "active" : ""}`}
-                  aria-pressed={selectedRun?.id === run.id}
-                  onClick={() => onSelect(run)}
-                >
-                  <span className="workflow-run-top">
-                    <strong>Análisis #{run.id}</strong>
-                    <em className={`run-status status-${run.status}`}>{RUN_STATUS_LABELS[run.status] || run.status}</em>
-                  </span>
-                  <small>{formatDateTime(run.created_at)}</small>
-                </button>
+                <RunChip run={run} active={selectedRun?.id === run.id} onSelect={onSelect} />
               </li>
             ))}
           </ul>
-          {selectedRun && (
-            <div className="workflow-timeline">
-              <p className="workflow-run-meta">
-                Estado:{" "}
-                <strong className={`run-status status-${selectedRun.status}`}>
-                  {RUN_STATUS_LABELS[selectedRun.status] || selectedRun.status}
-                </strong>
-                {selectedRun.error_message && <span className="error-inline"> · {selectedRun.error_message}</span>}
-              </p>
-              <ol>
-                {sortWorkflowSteps(selectedRun.steps).map((step) => (
-                  <li key={step.id} className={`workflow-step step-${step.status}`}>
-                    <span className="workflow-step-marker" aria-hidden="true" />
-                    <div className="workflow-step-body">
-                      <div className="workflow-step-head">
-                        <strong>{WORKFLOW_STEP_LABELS[step.step_key] || step.step_key}</strong>
-                        <span className={`step-chip step-chip-${step.status}`}>{STEP_STATUS_LABELS[step.status] || step.status}</span>
-                      </div>
-                      {step.message && <p>{step.message}</p>}
-                      {step.detail && <small className="workflow-step-detail">{step.detail}</small>}
-                      <time dateTime={step.updated_at}>{formatDateTime(step.updated_at)}</time>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
+          {selectedRun && <RunCanvas key={selectedRun.id} run={selectedRun} />}
+        </>
       )}
     </section>
   );
