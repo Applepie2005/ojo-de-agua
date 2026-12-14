@@ -643,25 +643,7 @@ function RunCanvas({ run }) {
   );
 }
 
-function RunChip({ run, active, onSelect }) {
-  const byKey = new Map((run.steps || []).map((step) => [step.step_key, step.status]));
-  return (
-    <button type="button" className={`wf-run ${active ? "active" : ""}`} aria-pressed={active} onClick={() => onSelect(run)}>
-      <span className="wf-run-top">
-        <strong>#{run.id}</strong>
-        <em className={`run-status status-${run.status}`}>{RUN_STATUS_LABELS[run.status] || run.status}</em>
-      </span>
-      <small>{formatDateTime(run.created_at)}</small>
-      <span className="wf-run-steps" aria-hidden="true">
-        {WORKFLOW_STEP_ORDER.map((key) => (
-          <i key={key} className={`is-${byKey.get(key) || "pending"}`} />
-        ))}
-      </span>
-    </button>
-  );
-}
-
-export function WorkflowPanel({ runs, selectedRun, onSelect, onReload, busy }) {
+export function WorkflowPanel({ runs, onReload, busy }) {
   const completed = runs.filter((run) => run.status === "completed").length;
   const failed = runs.filter((run) => run.status === "failed").length;
 
@@ -705,16 +687,11 @@ export function WorkflowPanel({ runs, selectedRun, onSelect, onReload, busy }) {
           Cuando analices la parcela verás aquí el avance de cada agente.
         </EmptyState>
       ) : (
-        <>
-          <ul className="wf-runs" aria-label="Ejecuciones">
-            {runs.map((run) => (
-              <li key={run.id}>
-                <RunChip run={run} active={selectedRun?.id === run.id} onSelect={onSelect} />
-              </li>
-            ))}
-          </ul>
-          {selectedRun && <RunCanvas key={selectedRun.id} run={selectedRun} />}
-        </>
+        <div className="wf-boards">
+          {runs.map((run) => (
+            <RunCanvas key={run.id} run={run} />
+          ))}
+        </div>
       )}
     </section>
   );

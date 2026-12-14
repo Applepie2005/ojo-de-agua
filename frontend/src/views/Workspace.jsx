@@ -345,13 +345,7 @@ function RecommendationsView({ ctx }) {
 function HistoryView({ ctx }) {
   const { data } = ctx;
   return (
-    <WorkflowPanel
-      runs={data.workflowRuns}
-      selectedRun={data.selectedRun}
-      onSelect={data.setActiveRun}
-      onReload={data.reloadRuns}
-      busy={data.busy}
-    />
+    <WorkflowPanel runs={data.workflowRuns} onReload={data.reloadRuns} busy={data.busy} />
   );
 }
 
